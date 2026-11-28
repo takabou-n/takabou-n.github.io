@@ -913,11 +913,12 @@ function buildServiceHtml(site, item) {
     `      <span aria-current="page">${esc(item.title)}</span>`,
     '    </nav>',
     `    <h1 class="work-title service-title">${esc(item.title)}</h1>`,
-    '    <div class="service-top">',
-    `      <div class="service-banner">${renderImage(item.image, item.alt, relPrefix, { className: 'service-banner-img', lazy: false })}</div>`,
-    `      <p class="service-lead">${esc(pg.lead)}</p>`,
-    '    </div>',
+    pg.info
+      ? `    <a class="service-info" href="${relPrefix}${esc(pg.info)}" target="_blank" rel="noopener noreferrer">${renderImage(pg.info, pg.infoAlt || item.alt, relPrefix, { className: 'service-info-img', lazy: false })}</a>`
+      : `    <div class="service-info">${renderImage(item.image, item.alt, relPrefix, { className: 'service-info-img', lazy: false })}</div>`,
+    pg.info ? '    <p class="service-info-note">図を押すと、大きく表示できます。</p>' : '',
     '    <div class="service-body">',
+    `      <p class="service-lead">${esc(pg.lead)}</p>`,
     sections,
     '    </div>',
     '    <section class="work-contact" id="contact">',

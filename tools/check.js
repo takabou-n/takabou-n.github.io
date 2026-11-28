@@ -173,6 +173,12 @@ function main() {
       }
     }
   }
+  if (site && site.skills && Array.isArray(site.skills.items)) {
+    for (const it of site.skills.items) {
+      if (it.image) referencedImages.push([`skills.${it.id}.image`, it.image]);
+      if (it.page && it.page.info) referencedImages.push([`skills.${it.id}.page.info`, it.page.info]);
+    }
+  }
   for (const [label, relPath] of referencedImages) {
     const abs = path.resolve(ROOT_DIR, relPath);
     if (!fs.existsSync(abs) || !fs.statSync(abs).isFile()) {
