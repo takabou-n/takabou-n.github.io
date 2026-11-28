@@ -1560,7 +1560,17 @@ a {
   --s-accent: #4C8FE0;
   --s-deep: #1F5AA6;
   --s-soft: #E8F1FD;
+  --s-shadow: rgba(31, 90, 166, 0.14);
   background: linear-gradient(160deg, #FFFFFF 0%, #F5F9FF 55%, #EBF3FE 100%);
+}
+
+/* Claude Code の説明ページ：アイボリー＋テラコッタ */
+.page-service.theme-claude {
+  --s-accent: #D97757;
+  --s-deep: #B4532F;
+  --s-soft: #F5E3C7;
+  --s-shadow: rgba(120, 72, 40, 0.16);
+  background: linear-gradient(160deg, #FFFFFF 0%, #FAF9F5 55%, #F0EEE6 100%);
 }
 
 .page-service .breadcrumb a {
@@ -1576,7 +1586,12 @@ a {
   border-radius: var(--radius-card);
   overflow: hidden;
   background-color: #FFFFFF;
-  box-shadow: 0 10px 28px rgba(31, 90, 166, 0.14);
+  box-shadow: 0 10px 28px var(--s-shadow);
+}
+
+.service-info.is-banner {
+  max-width: 480px;
+  margin: 0 auto 32px;
 }
 
 .service-info-img {

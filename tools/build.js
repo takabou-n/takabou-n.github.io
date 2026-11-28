@@ -903,7 +903,7 @@ function buildServiceHtml(site, item) {
     '<!DOCTYPE html>',
     '<html lang="ja">',
     head,
-    '<body class="page-service">',
+    `<body class="page-service${pg.theme ? ` theme-${esc(pg.theme)}` : ''}">`,
     renderHeader(site, relPrefix, '#contact'),
     '<main class="site-main work-main">',
     '  <div class="container service-container">',
@@ -915,7 +915,7 @@ function buildServiceHtml(site, item) {
     `    <h1 class="work-title service-title">${esc(item.title)}</h1>`,
     pg.info
       ? `    <a class="service-info" href="${relPrefix}${esc(pg.info)}" target="_blank" rel="noopener noreferrer">${renderImage(pg.info, pg.infoAlt || item.alt, relPrefix, { className: 'service-info-img', lazy: false })}</a>`
-      : `    <div class="service-info">${renderImage(item.image, item.alt, relPrefix, { className: 'service-info-img', lazy: false })}</div>`,
+      : `    <div class="service-info is-banner">${renderImage(item.image, item.alt, relPrefix, { className: 'service-info-img', lazy: false })}</div>`,
     pg.info ? '    <p class="service-info-note">図を押すと、大きく表示できます。</p>' : '',
     '    <div class="service-body">',
     `      <p class="service-lead">${esc(pg.lead)}</p>`,
