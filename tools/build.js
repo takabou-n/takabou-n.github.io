@@ -190,9 +190,12 @@ function renderSkillsSection(skills) {
   const items = skills.items
     .map((item) => {
       const img = renderImage(item.image, item.alt, '', { className: 'skill-image', lazy: true });
+      const thumb = item.page
+        ? `<a class="skill-thumb skill-link" href="services/${esc(item.id)}.html">${img}</a>`
+        : `<div class="skill-thumb">${img}</div>`;
       return [
         '        <li class="skill-item">',
-        `          <div class="skill-thumb">${img}</div>`,
+        `          ${thumb}`,
         '        </li>',
       ].join('\n');
     })
@@ -864,6 +867,80 @@ function buildProfileHtml(site) {
 }
 
 /**
+ * Build a simple description page for one of the "できること" banners (services/<id>.html).
+ * Kept plain on purpose: banner, short lead, short lists, contact buttons.
+ * @param {object} site
+ * @param {object} item  skills.items[] entry with a `page`
+ * @returns {string}
+ */
+function buildServiceHtml(site, item) {
+  const pg = item.page;
+  const relPrefix = '../';
+  const baseUrl = site.siteUrl.endsWith('/') ? site.siteUrl : `${site.siteUrl}/`;
+  const head = renderHead({
+    title: `${item.title}｜${site.name}`,
+    description: pg.lead,
+    canonicalUrl: `${baseUrl}services/${item.id}.html`,
+    ogImageUrl: baseUrl + item.image,
+    ogType: 'article',
+    relPrefix,
+  });
+  const sections = pg.sections
+    .map((sec) => {
+      const tag = sec.steps ? 'ol' : 'ul';
+      const cls = sec.steps ? 'service-steps' : 'service-list';
+      return [
+        '      <section class="service-section">',
+        `        <h2 class="service-heading">${esc(sec.heading)}</h2>`,
+        `        <${tag} class="${cls}">`,
+        ...sec.items.map((t) => `          <li>${esc(t)}</li>`),
+        `        </${tag}>`,
+        '      </section>',
+      ].join('\n');
+    })
+    .join('\n');
+  return [
+    '<!DOCTYPE html>',
+    '<html lang="ja">',
+    head,
+    '<body class="page-service">',
+    renderHeader(site, relPrefix, '#contact'),
+    '<main class="site-main work-main">',
+    '  <div class="container service-container">',
+    '    <nav class="breadcrumb" aria-label="パンくずリスト">',
+    `      <a href="../index.html#skills">${esc(site.skills.heading)}</a>`,
+    '      <span class="breadcrumb-sep" aria-hidden="true">＞</span>',
+    `      <span aria-current="page">${esc(item.title)}</span>`,
+    '    </nav>',
+    `    <h1 class="work-title service-title">${esc(item.title)}</h1>`,
+    '    <div class="service-top">',
+    `      <div class="service-banner">${renderImage(item.image, item.alt, relPrefix, { className: 'service-banner-img', lazy: false })}</div>`,
+    `      <p class="service-lead">${esc(pg.lead)}</p>`,
+    '    </div>',
+    '    <div class="service-body">',
+    sections,
+    '    </div>',
+    '    <section class="work-contact" id="contact">',
+    '      <div class="work-contact-panel">',
+    `        <p class="work-contact-lead">${esc(site.contactLead)}</p>`,
+    '        <div class="work-contact-actions">',
+    `          <a class="btn btn-line" href="${esc(site.contact.line.url)}" target="_blank" rel="noopener noreferrer">${esc(site.contact.line.label)}</a>`,
+    `          <a class="btn btn-secondary" href="${esc(site.contact.chatwork.url)}" target="_blank" rel="noopener noreferrer">${esc(site.contact.chatwork.label)}</a>`,
+    `          ${renderMailSlot(site.contact.mail)}`,
+    '        </div>',
+    '      </div>',
+    '    </section>',
+    '  </div>',
+    '</main>',
+    renderFooter(site, { hasBottomBar: true }),
+    renderBottomBar(site),
+    '</body>',
+    '</html>',
+    '',
+  ].join('\n');
+}
+
+/**
  * Build 404.html.
  * @param {object} site
  * @returns {string}
@@ -993,6 +1070,19 @@ function main() {
 
   if (site.profilePage) {
     writeText(path.join(WORKS_OUT_DIR, `${site.profilePage.id}.html`), buildProfileHtml(site));
+  }
+  // できること の説明ページ（page があるものだけ）
+  const servicesDir = path.join(ROOT_DIR, 'services');
+  const serviceItems = ((site.skills && site.skills.items) || []).filter((it) => it.page);
+  fs.mkdirSync(servicesDir, { recursive: true });
+  const expectedServices = new Set(serviceItems.map((it) => `${it.id}.html`));
+  for (const existing of fs.readdirSync(servicesDir)) {
+    if (existing.endsWith('.html') && !expectedServices.has(existing)) {
+      fs.unlinkSync(path.join(servicesDir, existing));
+    }
+  }
+  for (const it of serviceItems) {
+    writeText(path.join(servicesDir, `${it.id}.html`), buildServiceHtml(site, it));
   }
   writeText(path.join(ROOT_DIR, '404.html'), build404Html(site));
   const sitemapPath = path.join(ROOT_DIR, 'sitemap.xml');

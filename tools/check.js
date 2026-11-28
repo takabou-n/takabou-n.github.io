@@ -196,6 +196,13 @@ function main() {
     }
   }
 
+  const servicesOutDir = path.join(ROOT_DIR, 'services');
+  if (fs.existsSync(servicesOutDir)) {
+    for (const name of fs.readdirSync(servicesOutDir).sort()) {
+      if (name.endsWith('.html')) htmlFiles.push(path.join(servicesOutDir, name));
+    }
+  }
+
   // 3. works/<id>.html count and links from index.html
   const check3Errors = [];
   const indexHtml = fs.existsSync(indexAbs)
@@ -230,6 +237,15 @@ function main() {
       }
       if (!indexHtml.includes(`href="works/${w.id}.html"`)) {
         check3Errors.push(`index.html から works/${w.id}.html へのリンクがありません`);
+      }
+    }
+    // できること の説明ページ（site.json skills.items[].page）
+    for (const it of ((site && site.skills && site.skills.items) || []).filter((x) => x.page)) {
+      if (!fs.existsSync(path.join(servicesOutDir, `${it.id}.html`))) {
+        check3Errors.push(`services/${it.id}.html が存在しません`);
+      }
+      if (!indexHtml.includes(`href="services/${it.id}.html"`)) {
+        check3Errors.push(`index.html から services/${it.id}.html へのリンクがありません`);
       }
     }
     for (const file of actualFiles) {
