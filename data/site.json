@@ -285,7 +285,7 @@
         "id": "narration",
         "title": "AIナレーション作成",
         "image": "assets/skills/narration.jpg",
-        "alt": "AIナレーション作成：原稿の読み上げ・声と雰囲気選び・読み間違いの確認"
+        "alt": "AI音声ナレーション：テキストから、自然なAI音声をすぐに使える形に。01 用途に応じて女性でも男性でも作成出来ます。02 wav、mp3形式で納品"
       },
       {
         "id": "voice-model",
